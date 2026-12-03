@@ -1,0 +1,616 @@
+/**
+ * Smart Stego Library
+ * Implementation of AES-128-CTR encryption, SHA-256 PRF XOR masking,
+ * CRC-16 integrity verification, and Adaptive LSB Steganography.
+ */
+
+// Fixed salt for PBKDF2 key derivation (16 bytes)
+export const FIXED_SALT = new Uint8Array([
+  0x53, 0x6d, 0x61, 0x72, 0x74, 0x53, 0x74, 0x65,
+  0x67, 0x6f, 0x53, 0x61, 0x6c, 0x74, 0x31, 0x36
+]);
+
+export const MAGIC_0 = 0xA5;
+export const MAGIC_1 = 0x5A;
+export const VARIANCE_THRESHOLD = 25; // Default T = 25
+export const IMAGE_WIDTH = 320;
+export const IMAGE_HEIGHT = 240;
+export const BLOCK_SIZE = 8;
+
+/**
+ * Standard CRC-16-CCITT implementation (polynomial 0x1021, init 0xFFFF).
+ * Calculates a 16-bit checksum over the provided byte buffer.
+ */
+export function crc16(buffer: Uint8Array): number {
+  let crc = 0xFFFF;
+  for (let i = 0; i < buffer.length; i++) {
+    crc ^= (buffer[i] << 8);
+    for (let j = 0; j < 8; j++) {
+      if ((crc & 0x8000) !== 0) {
+        crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+      } else {
+        crc = (crc << 1) & 0xFFFF;
+      }
+    }
+  }
+  return crc & 0xFFFF;
+}
+
+/**
+ * Build packet structure:
+ * [MAGIC 2B (0xA5 0x5A)] [SEQ 2B (BE)] [LEN 1B] [DATA (LEN bytes)] [CRC16 2B (BE)]
+ * The CRC-16 is computed over everything preceding it (MAGIC, SEQ, LEN, DATA).
+ */
+export function buildPacket(seq: number, dataStr: string): Uint8Array {
+  const encoder = new TextEncoder();
+  const dataBytes = encoder.encode(dataStr);
+  const dataLen = dataBytes.length;
+
+  if (dataLen > 255) {
+    throw new Error(`Data length (${dataLen} bytes) exceeds maximum 1-byte length limit (255 bytes).`);
+  }
+
+  // Total packet length: 2 (MAGIC) + 2 (SEQ) + 1 (LEN) + dataLen + 2 (CRC16)
+  const packetLength = 2 + 2 + 1 + dataLen + 2;
+  const packet = new Uint8Array(packetLength);
+
+  // MAGIC (0xA5 0x5A)
+  packet[0] = MAGIC_0;
+  packet[1] = MAGIC_1;
+
+  // SEQ (2 bytes, Big-Endian)
+  packet[2] = (seq >> 8) & 0xFF;
+  packet[3] = seq & 0xFF;
+
+  // LEN (1 byte)
+  packet[4] = dataLen & 0xFF;
+
+  // DATA
+  packet.set(dataBytes, 5);
+
+  // CRC16 over [0 .. 5 + dataLen - 1]
+  const checksum = crc16(packet.subarray(0, 5 + dataLen));
+  packet[5 + dataLen] = (checksum >> 8) & 0xFF;
+  packet[5 + dataLen + 1] = checksum & 0xFF;
+
+  return packet;
+}
+
+/**
+ * Parse packet and verify MAGIC and CRC-16 checksum.
+ */
+export function parsePacket(packet: Uint8Array): { seq: number; dataStr: string } {
+  if (packet.length < 7) {
+    throw new Error("Decryption failed: Packet too short");
+  }
+
+  if (packet[0] !== MAGIC_0 || packet[1] !== MAGIC_1) {
+    throw new Error("Decryption failed: CRC mismatch");
+  }
+
+  const seq = (packet[2] << 8) | packet[3];
+  const len = packet[4];
+
+  if (packet.length < 7 + len) {
+    throw new Error("Decryption failed: CRC mismatch");
+  }
+
+  const receivedCrc = (packet[5 + len] << 8) | packet[5 + len + 1];
+  const calculatedCrc = crc16(packet.subarray(0, 5 + len));
+
+  if (receivedCrc !== calculatedCrc) {
+    throw new Error("Decryption failed: CRC mismatch");
+  }
+
+  const decoder = new TextDecoder();
+  const dataStr = decoder.decode(packet.subarray(5, 5 + len));
+
+  return { seq, dataStr };
+}
+
+/**
+ * Derive 128-bit AES key and raw key bytes from secret key using PBKDF2 (SHA-256, 100,000 iterations).
+ */
+export async function deriveKey(secretKey: string): Promise<{ cryptoKey: CryptoKey; rawKey: Uint8Array }> {
+  const enc = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(secretKey),
+    { name: "PBKDF2" },
+    false,
+    ["deriveKey", "deriveBits"]
+  );
+
+  const cryptoKey = await crypto.subtle.deriveKey(
+    {
+      name: "PBKDF2",
+      salt: FIXED_SALT,
+      iterations: 100000,
+      hash: "SHA-256"
+    },
+    keyMaterial,
+    { name: "AES-GCM", length: 128 },
+    true,
+    ["encrypt", "decrypt"]
+  );
+
+  const rawKeyBuf = await crypto.subtle.exportKey("raw", cryptoKey);
+  return {
+    cryptoKey,
+    rawKey: new Uint8Array(rawKeyBuf)
+  };
+}
+
+/**
+ * Encrypt or Decrypt data using authenticated AES-128-GCM with a 12-byte random IV/nonce.
+ * Provides confidentiality + 128-bit cryptographic integrity tag (tamper-proof).
+ */
+export async function aesGcm(
+  key: CryptoKey,
+  nonce: Uint8Array,
+  data: Uint8Array,
+  isDecrypt: boolean = false
+): Promise<Uint8Array> {
+  if (nonce.length !== 12) {
+    throw new Error("AES-GCM IV/Nonce must be exactly 12 bytes");
+  }
+
+  let result: ArrayBuffer;
+  if (isDecrypt) {
+    result = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: nonce as unknown as BufferSource },
+      key,
+      data as unknown as BufferSource
+    );
+  } else {
+    result = await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv: nonce as unknown as BufferSource },
+      key,
+      data as unknown as BufferSource
+    );
+  }
+
+  return new Uint8Array(result);
+}
+
+/**
+ * XOR layer: XOR data bytes with a pseudo-random mask stream generated by
+ * SHA-256(rawKey || nonce || counter).
+ * Involutory: Applying xorMask twice returns the original bytes.
+ */
+export async function xorMask(rawKey: Uint8Array, nonce: Uint8Array, data: Uint8Array): Promise<Uint8Array> {
+  const out = new Uint8Array(data.length);
+  let generatedBytes = 0;
+  let counter = 0;
+
+  while (generatedBytes < data.length) {
+    // 4-byte big-endian counter
+    const counterBuf = new Uint8Array(4);
+    counterBuf[0] = (counter >> 24) & 0xFF;
+    counterBuf[1] = (counter >> 16) & 0xFF;
+    counterBuf[2] = (counter >> 8) & 0xFF;
+    counterBuf[3] = counter & 0xFF;
+
+    // Buffer: rawKey (16B) + nonce (8B) + counter (4B)
+    const hashInput = new Uint8Array(rawKey.length + nonce.length + 4);
+    hashInput.set(rawKey, 0);
+    hashInput.set(nonce, rawKey.length);
+    hashInput.set(counterBuf, rawKey.length + nonce.length);
+
+    const hashBuf = await crypto.subtle.digest("SHA-256", hashInput as unknown as BufferSource);
+    const hashBytes = new Uint8Array(hashBuf);
+
+    for (let i = 0; i < hashBytes.length && generatedBytes < data.length; i++) {
+      out[generatedBytes] = data[generatedBytes] ^ hashBytes[i];
+      generatedBytes++;
+    }
+    counter++;
+  }
+
+  return out;
+}
+
+/**
+ * Seeded PRNG Mulberry32.
+ * Generates uniform 32-bit floating point pseudorandom numbers in [0, 1).
+ */
+export function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return function () {
+    let t = (a += 0x6D2B79F5) >>> 0;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Derive 32-bit PRNG seed from SHA-256(rawKey || nonce).
+ */
+export async function derivePrngSeed(rawKey: Uint8Array, nonce: Uint8Array): Promise<number> {
+  const input = new Uint8Array(rawKey.length + nonce.length);
+  input.set(rawKey, 0);
+  input.set(nonce, rawKey.length);
+
+  const hash = await crypto.subtle.digest("SHA-256", input as unknown as BufferSource);
+  const hashBytes = new Uint8Array(hash);
+
+  // Take first 4 bytes as unsigned 32-bit integer
+  return (
+    ((hashBytes[0] << 24) |
+      (hashBytes[1] << 16) |
+      (hashBytes[2] << 8) |
+      hashBytes[3]) >>>
+    0
+  );
+}
+
+export interface BlockCoord {
+  bx: number;
+  by: number;
+}
+
+/**
+ * Get all available payload blocks excluding the first block row (by = 0, y: 0..7).
+ * Image is 320x240, 8x8 blocks -> 40 columns x 30 rows.
+ * Excluded: row 0 (by = 0). Available: rows 1..29 (29 rows * 40 columns = 1160 blocks).
+ */
+export function getAvailableBlocks(): BlockCoord[] {
+  const blocks: BlockCoord[] = [];
+  const cols = IMAGE_WIDTH / BLOCK_SIZE; // 40
+  const rows = IMAGE_HEIGHT / BLOCK_SIZE; // 30
+
+  for (let by = 1; by < rows; by++) {
+    for (let bx = 0; bx < cols; bx++) {
+      blocks.push({ bx, by });
+    }
+  }
+  return blocks;
+}
+
+/**
+ * Compute variance of an 8x8 block with the lowest 2 bits of each pixel cleared (val & 0xFC).
+ * Invariant: Because embedding changes only the lowest 2 bits (or 1 bit),
+ * (val & 0xFC) is identical both before and after embedding.
+ */
+export function computeBlockVariance(
+  imageData: ImageData,
+  bx: number,
+  by: number
+): number {
+  const data = imageData.data;
+  const startX = bx * BLOCK_SIZE;
+  const startY = by * BLOCK_SIZE;
+  const N = BLOCK_SIZE * BLOCK_SIZE; // 64
+
+  let sum = 0;
+  const vals: number[] = new Array(N);
+
+  let idx = 0;
+  for (let py = 0; py < BLOCK_SIZE; py++) {
+    const y = startY + py;
+    const rowOffset = y * IMAGE_WIDTH * 4;
+    for (let px = 0; px < BLOCK_SIZE; px++) {
+      const x = startX + px;
+      const pixelIdx = rowOffset + x * 4;
+      // Clear lowest 2 bits
+      const v = data[pixelIdx] & 0xFC;
+      vals[idx++] = v;
+      sum += v;
+    }
+  }
+
+  const mean = sum / N;
+  let varianceSum = 0;
+  for (let i = 0; i < N; i++) {
+    const diff = vals[i] - mean;
+    varianceSum += diff * diff;
+  }
+
+  return varianceSum / N;
+}
+
+/**
+ * Calculate total embeddable capacity (in bits) for the image based on adaptive variance.
+ */
+export function calculateCapacity(
+  imageData: ImageData,
+  threshold: number = VARIANCE_THRESHOLD
+): { totalBits: number; highTextureBlocks: number; smoothBlocks: number } {
+  const blocks = getAvailableBlocks();
+  let totalBits = 0;
+  let highTextureBlocks = 0;
+  let smoothBlocks = 0;
+
+  for (const b of blocks) {
+    const variance = computeBlockVariance(imageData, b.bx, b.by);
+    if (variance > threshold) {
+      totalBits += BLOCK_SIZE * BLOCK_SIZE * 2; // 128 bits
+      highTextureBlocks++;
+    } else {
+      totalBits += BLOCK_SIZE * BLOCK_SIZE * 1; // 64 bits
+      smoothBlocks++;
+    }
+  }
+
+  return { totalBits, highTextureBlocks, smoothBlocks };
+}
+
+/**
+ * Adaptive LSB Embed:
+ * 1. Stores 12-byte IV/nonce and 2-byte payload length in the first row of pixels (y = 0),
+ *    1 bit per pixel, plain order (112 pixels, x: 0..111).
+ * 2. Texture map: For each block (excluding by = 0), if variance(val & 0xFC) > T (default 25),
+ *    block carries 2 bits/pixel, otherwise 1 bit/pixel.
+ * 3. Block order: Shuffled using mulberry32 seeded by SHA-256(rawKey || nonce).
+ * 4. Embeds payload bit stream into lowest bit(s) in shuffled order. Sets R = G = B = gray.
+ */
+export async function adaptiveEmbed(
+  imageData: ImageData,
+  nonce: Uint8Array,
+  payload: Uint8Array,
+  rawKey: Uint8Array,
+  threshold: number = VARIANCE_THRESHOLD
+): Promise<{ modifiedImageData: ImageData; bitsEmbedded: number; totalCapacity: number; blocksUsed: number }> {
+  if (nonce.length !== 12) {
+    throw new Error("Nonce must be 12 bytes");
+  }
+  if (payload.length > 65535) {
+    throw new Error("Payload too large for 2-byte length");
+  }
+
+  // Clone ImageData so we don't mutate cover in-place if needed elsewhere
+  const output = new ImageData(
+    new Uint8ClampedArray(imageData.data),
+    imageData.width,
+    imageData.height
+  );
+  const data = output.data;
+
+  // 1. Embed Header in row y = 0 (pixels x = 0..111, 1 bit per pixel)
+  // Header: Nonce (12 bytes = 96 bits) + Payload Length (2 bytes = 16 bits) = 112 bits
+  const headerBytes = new Uint8Array(14);
+  headerBytes.set(nonce, 0);
+  headerBytes[12] = (payload.length >> 8) & 0xFF;
+  headerBytes[13] = payload.length & 0xFF;
+
+  let headerBitIdx = 0;
+  for (let b = 0; b < 14; b++) {
+    const byte = headerBytes[b];
+    for (let bit = 7; bit >= 0; bit--) {
+      const bitVal = (byte >> bit) & 1;
+      const x = headerBitIdx++;
+      const pixelIdx = (0 * IMAGE_WIDTH + x) * 4;
+      const gray = (data[pixelIdx] & 0xFE) | bitVal;
+      data[pixelIdx] = gray;
+      data[pixelIdx + 1] = gray;
+      data[pixelIdx + 2] = gray;
+      data[pixelIdx + 3] = 255;
+    }
+  }
+
+  // 2. Prepare payload bits
+  const totalPayloadBits = payload.length * 8;
+  const payloadBits = new Uint8Array(totalPayloadBits);
+  let pIdx = 0;
+  for (let i = 0; i < payload.length; i++) {
+    const byte = payload[i];
+    for (let bit = 7; bit >= 0; bit--) {
+      payloadBits[pIdx++] = (byte >> bit) & 1;
+    }
+  }
+
+  // 3. Shuffle blocks using mulberry32(SHA-256(rawKey || nonce))
+  const seed = await derivePrngSeed(rawKey, nonce);
+  const rng = mulberry32(seed);
+
+  const blocks = getAvailableBlocks();
+  // Fisher-Yates shuffle
+  for (let i = blocks.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = blocks[i];
+    blocks[i] = blocks[j];
+    blocks[j] = tmp;
+  }
+
+  // 4. Calculate total capacity and embed bits
+  let embeddedBitIdx = 0;
+  let blocksUsed = 0;
+  let totalCapacity = 0;
+
+  for (const block of blocks) {
+    const variance = computeBlockVariance(output, block.bx, block.by);
+    const bpp = variance > threshold ? 2 : 1;
+    totalCapacity += BLOCK_SIZE * BLOCK_SIZE * bpp;
+
+    if (embeddedBitIdx < totalPayloadBits) {
+      blocksUsed++;
+      const startX = block.bx * BLOCK_SIZE;
+      const startY = block.by * BLOCK_SIZE;
+
+      for (let py = 0; py < BLOCK_SIZE; py++) {
+        const y = startY + py;
+        const rowOffset = y * IMAGE_WIDTH * 4;
+        for (let px = 0; px < BLOCK_SIZE; px++) {
+          if (embeddedBitIdx >= totalPayloadBits) {
+            break;
+          }
+          const x = startX + px;
+          const pixelIdx = rowOffset + x * 4;
+          const currentVal = data[pixelIdx];
+
+          if (bpp === 1) {
+            const bit0 = payloadBits[embeddedBitIdx++];
+            const newVal = (currentVal & 0xFE) | bit0;
+            data[pixelIdx] = newVal;
+            data[pixelIdx + 1] = newVal;
+            data[pixelIdx + 2] = newVal;
+            data[pixelIdx + 3] = 255;
+          } else {
+            // bpp === 2
+            const bit0 = payloadBits[embeddedBitIdx++];
+            let bit1 = 0;
+            if (embeddedBitIdx < totalPayloadBits) {
+              bit1 = payloadBits[embeddedBitIdx++];
+            }
+            const twoBits = bit0 | (bit1 << 1);
+            const newVal = (currentVal & 0xFC) | twoBits;
+            data[pixelIdx] = newVal;
+            data[pixelIdx + 1] = newVal;
+            data[pixelIdx + 2] = newVal;
+            data[pixelIdx + 3] = 255;
+          }
+        }
+      }
+    }
+  }
+
+  if (embeddedBitIdx < totalPayloadBits) {
+    throw new Error(
+      `Payload size (${totalPayloadBits} bits) exceeds image capacity (${totalCapacity} bits).`
+    );
+  }
+
+  return {
+    modifiedImageData: output,
+    bitsEmbedded: totalPayloadBits,
+    totalCapacity,
+    blocksUsed
+  };
+}
+
+/**
+ * Adaptive LSB Extract:
+ * 1. Reads 8-byte nonce and 2-byte payload length from row y = 0 (pixels x = 0..79).
+ * 2. Rebuilds texture map & block order using mulberry32(SHA-256(rawKey || nonce)).
+ * 3. Extracts payload bits and reconstructs ciphertext bytes.
+ */
+export async function adaptiveExtract(
+  imageData: ImageData,
+  rawKey: Uint8Array,
+  threshold: number = VARIANCE_THRESHOLD
+): Promise<{ nonce: Uint8Array; payload: Uint8Array }> {
+  const data = imageData.data;
+
+  // 1. Read Header from row y = 0 (112 bits: 12-byte IV/nonce + 2-byte length)
+  const headerBytes = new Uint8Array(14);
+  let headerBitIdx = 0;
+
+  for (let b = 0; b < 14; b++) {
+    let byteVal = 0;
+    for (let bit = 7; bit >= 0; bit--) {
+      const x = headerBitIdx++;
+      const pixelIdx = (0 * IMAGE_WIDTH + x) * 4;
+      const bitVal = data[pixelIdx] & 1;
+      byteVal |= (bitVal << bit);
+    }
+    headerBytes[b] = byteVal;
+  }
+
+  const nonce = headerBytes.subarray(0, 12);
+  const payloadLen = (headerBytes[12] << 8) | headerBytes[13];
+
+  // Sanity check length
+  if (payloadLen <= 0 || payloadLen > 10000) {
+    throw new Error("Decryption failed: CRC mismatch");
+  }
+
+  const totalBitsToExtract = payloadLen * 8;
+  const extractedBits = new Uint8Array(totalBitsToExtract);
+  let bitsExtracted = 0;
+
+  // 2. Rebuild block shuffle
+  const seed = await derivePrngSeed(rawKey, nonce);
+  const rng = mulberry32(seed);
+
+  const blocks = getAvailableBlocks();
+  for (let i = blocks.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = blocks[i];
+    blocks[i] = blocks[j];
+    blocks[j] = tmp;
+  }
+
+  // 3. Extract bits
+  for (const block of blocks) {
+    if (bitsExtracted >= totalBitsToExtract) {
+      break;
+    }
+    const variance = computeBlockVariance(imageData, block.bx, block.by);
+    const bpp = variance > threshold ? 2 : 1;
+
+    const startX = block.bx * BLOCK_SIZE;
+    const startY = block.by * BLOCK_SIZE;
+
+    for (let py = 0; py < BLOCK_SIZE; py++) {
+      if (bitsExtracted >= totalBitsToExtract) break;
+      const y = startY + py;
+      const rowOffset = y * IMAGE_WIDTH * 4;
+      for (let px = 0; px < BLOCK_SIZE; px++) {
+        if (bitsExtracted >= totalBitsToExtract) break;
+        const x = startX + px;
+        const pixelIdx = rowOffset + x * 4;
+        const val = data[pixelIdx];
+
+        if (bpp === 1) {
+          extractedBits[bitsExtracted++] = val & 1;
+        } else {
+          // bpp === 2
+          extractedBits[bitsExtracted++] = val & 1;
+          if (bitsExtracted < totalBitsToExtract) {
+            extractedBits[bitsExtracted++] = (val >> 1) & 1;
+          }
+        }
+      }
+    }
+  }
+
+  if (bitsExtracted < totalBitsToExtract) {
+    throw new Error("Decryption failed: CRC mismatch");
+  }
+
+  // 4. Reconstruct payload bytes
+  const payload = new Uint8Array(payloadLen);
+  let bIdx = 0;
+  for (let i = 0; i < payloadLen; i++) {
+    let byteVal = 0;
+    for (let bit = 7; bit >= 0; bit--) {
+      byteVal |= (extractedBits[bIdx++] << bit);
+    }
+    payload[i] = byteVal;
+  }
+
+  return { nonce, payload };
+}
+
+/**
+ * Calculate Peak Signal-to-Noise Ratio (PSNR) in dB between cover and stego images.
+ */
+export function psnr(cover: ImageData, stego: ImageData): number {
+  if (
+    cover.width !== stego.width ||
+    cover.height !== stego.height
+  ) {
+    throw new Error("Image dimensions must match for PSNR calculation");
+  }
+
+  const cData = cover.data;
+  const sData = stego.data;
+  const totalPixels = cover.width * cover.height;
+  let mseSum = 0;
+
+  for (let i = 0; i < cData.length; i += 4) {
+    // Both images are grayscale, so R=G=B. We compare luminance / gray channel.
+    const diff = cData[i] - sData[i];
+    mseSum += diff * diff;
+  }
+
+  const mse = mseSum / totalPixels;
+  if (mse === 0) {
+    return 99.9; // Practically infinite PSNR (identical images)
+  }
+
+  const maxVal = 255.0;
+  const psnrValue = 10 * Math.log10((maxVal * maxVal) / mse);
+  return Math.round(psnrValue * 100) / 100;
+}
