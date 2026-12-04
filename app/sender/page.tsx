@@ -507,63 +507,63 @@ export default function SenderPage() {
   }, [autoSendOnMotion, handleCaptureHideAndSend]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-[#BAE6FD]">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-              TRANSMITTER NODE
+            <span className="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold uppercase tracking-wider bg-[#E0F2FE] text-[#0284C7] border border-[#BAE6FD]">
+              Transmitter Node
             </span>
-            <span className="text-xs text-slate-400 font-mono">SEQ: #{sequenceNumber}</span>
+            <span className="text-xs text-slate-500 font-mono">SEQ: #{sequenceNumber}</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white mt-1.5 tracking-tight">
-            Sender: Sensor Telemetry & Adaptive Embedding
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0C1A2A] mt-1.5 tracking-tight">
+            Sender Console &amp; Adaptive Embedding
           </h1>
-          <p className="text-slate-400 text-sm mt-1">
-            Capture webcam frames, encapsulate sensor readings with AES-128-CTR + PRF XOR, and embed via Adaptive LSB.
+          <p className="text-slate-600 text-sm mt-1">
+            Capture webcam frames, encrypt MPU-6050 telemetry with AES-128-GCM + PRF XOR, and embed via Adaptive LSB.
           </p>
         </div>
 
         {/* Status notification banner */}
         <div
-          className={`px-4 py-2.5 rounded-xl border flex items-center gap-3 text-xs sm:text-sm max-w-md ${
+          className={`px-4 py-2.5 rounded-xl border flex items-center gap-3 text-xs sm:text-sm max-w-md font-medium ${
             statusMessage.type === "success"
-              ? "bg-emerald-950/60 border-emerald-800 text-emerald-300"
+              ? "bg-teal-50 border-teal-200 text-teal-800"
               : statusMessage.type === "error"
-              ? "bg-rose-950/60 border-rose-800 text-rose-300"
+              ? "bg-rose-50 border-rose-200 text-rose-800"
               : statusMessage.type === "working"
-              ? "bg-cyan-950/60 border-cyan-800 text-cyan-300 animate-pulse"
-              : "bg-slate-900/80 border-slate-800 text-slate-300"
+              ? "bg-[#E0F2FE] border-[#7DD3FC] text-[#0284C7]"
+              : "bg-white border-[#BAE6FD] text-slate-700"
           }`}
         >
           {statusMessage.type === "success" ? (
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0" />
           ) : statusMessage.type === "error" ? (
-            <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
           ) : (
-            <Activity className="w-5 h-5 text-cyan-400 shrink-0 animate-spin" />
+            <Activity className={`w-4 h-4 text-[#0284C7] shrink-0 ${statusMessage.type === "working" ? "animate-spin" : ""}`} />
           )}
           <span className="truncate">{statusMessage.text}</span>
         </div>
       </div>
 
-      {/* Two-Card Responsive Grid Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      {/* Two-Column Workspace */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* CARD 1: Sensor Inputs, Camera Preview & Cryptographic Controls */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="glass-panel rounded-2xl p-6 space-y-6">
-            <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
+          <div className="glass-panel rounded-xl p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-[#E0F2FE] pb-3.5">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold">
-                  1
-                </div>
-                <h2 className="text-lg font-bold text-white tracking-tight">Sensor Telemetry & Key</h2>
+                <span className="w-7 h-7 rounded-lg bg-[#E0F2FE] text-[#0284C7] border border-[#BAE6FD] flex items-center justify-center text-xs font-bold font-mono">
+                  01
+                </span>
+                <h2 className="text-base font-bold text-[#0C1A2A] tracking-tight">Sensor Telemetry &amp; Key</h2>
               </div>
               <button
                 type="button"
                 onClick={randomizeSensors}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition active:scale-95 shadow-sm"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F0F9FF] hover:bg-[#E0F2FE] text-[#0284C7] border border-[#BAE6FD] transition active:scale-95"
               >
                 <Dices className="w-3.5 h-3.5" />
                 Simulate motion
@@ -571,16 +571,16 @@ export default function SenderPage() {
             </div>
 
             {/* ESP-12E Hardware Status & Auto-Send Controls */}
-            <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2.5">
+            <div className="p-3.5 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD] space-y-2.5">
               <div className="flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
-                  <Wifi className={`w-3.5 h-3.5 ${sensorConnected ? "text-emerald-400" : "text-slate-500"}`} />
-                  <span className="font-semibold text-slate-200">{sensorDeviceId}</span>
+                  <Wifi className={`w-3.5 h-3.5 ${sensorConnected ? "text-teal-600" : "text-slate-400"}`} />
+                  <span className="font-semibold text-[#0C1A2A]">{sensorDeviceId}</span>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold font-mono ${
                       sensorConnected
-                        ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-                        : "bg-slate-800 text-slate-400 border border-slate-700"
+                        ? "bg-teal-100 text-teal-800 border border-teal-200"
+                        : "bg-white text-slate-500 border border-[#BAE6FD]"
                     }`}
                   >
                     {sensorConnected ? "ONLINE" : "WAITING"}
@@ -591,18 +591,18 @@ export default function SenderPage() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/80 text-xs">
-                <label className="flex items-center gap-2 cursor-pointer text-slate-300">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#BAE6FD]/60 text-xs">
+                <label className="flex items-center gap-2 cursor-pointer text-slate-700 font-medium">
                   <input
                     type="checkbox"
                     checked={liveSensorEnabled}
                     onChange={(e) => setLiveSensorEnabled(e.target.checked)}
-                    className="rounded border-slate-700 bg-slate-950 text-cyan-500 focus:ring-cyan-500"
+                    className="rounded border-[#BAE6FD] text-[#0284C7] focus:ring-[#7DD3FC]"
                   />
                   <span>Poll /api/sensor (1s)</span>
                 </label>
 
-                <label className="flex items-center gap-1.5 cursor-pointer text-amber-300 font-medium">
+                <label className="flex items-center gap-1.5 cursor-pointer text-[#0284C7] font-semibold">
                   <input
                     type="checkbox"
                     checked={autoSendOnMotion}
@@ -616,7 +616,7 @@ export default function SenderPage() {
                         handleCaptureHideAndSend();
                       }
                     }}
-                    className="rounded border-slate-700 bg-slate-950 text-amber-500 focus:ring-amber-500"
+                    className="rounded border-[#BAE6FD] text-[#0284C7] focus:ring-[#7DD3FC]"
                   />
                   <Zap className="w-3.5 h-3.5" />
                   <span>Auto-Send (2m + Motion)</span>
@@ -624,7 +624,7 @@ export default function SenderPage() {
               </div>
 
               {autoSendOnMotion && (
-                <div className="flex items-center justify-between text-[11px] pt-1 text-amber-300/90 font-mono">
+                <div className="flex items-center justify-between text-[11px] pt-1 text-[#0284C7] font-mono font-semibold">
                   <span>Auto-capturing cover frame + telemetry</span>
                   <span>
                     Next send: {Math.floor(nextAutoSendIn / 60)}:
@@ -637,8 +637,8 @@ export default function SenderPage() {
             {/* MPU-6050 3-Axis Accel + Motion Inputs */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {/* Accel X */}
-              <div className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1">
-                <div className="flex items-center gap-1 text-[11px] text-cyan-400 font-medium">
+              <div className="p-2.5 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD] space-y-1">
+                <div className="flex items-center gap-1 text-[11px] text-[#0284C7] font-semibold">
                   <Compass className="w-3 h-3" />
                   <span>AX (g)</span>
                 </div>
@@ -647,13 +647,13 @@ export default function SenderPage() {
                   step="0.01"
                   value={ax}
                   onChange={(e) => setAx(parseFloat(e.target.value) || 0)}
-                  className="w-full glass-input rounded-lg px-2 py-1 text-sm font-bold font-mono text-white text-center"
+                  className="w-full glass-input rounded-md px-2 py-1 text-sm font-bold font-mono text-[#0C1A2A] text-center"
                 />
               </div>
 
               {/* Accel Y */}
-              <div className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1">
-                <div className="flex items-center gap-1 text-[11px] text-sky-400 font-medium">
+              <div className="p-2.5 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD] space-y-1">
+                <div className="flex items-center gap-1 text-[11px] text-[#0284C7] font-semibold">
                   <Compass className="w-3 h-3" />
                   <span>AY (g)</span>
                 </div>
@@ -662,13 +662,13 @@ export default function SenderPage() {
                   step="0.01"
                   value={ay}
                   onChange={(e) => setAy(parseFloat(e.target.value) || 0)}
-                  className="w-full glass-input rounded-lg px-2 py-1 text-sm font-bold font-mono text-white text-center"
+                  className="w-full glass-input rounded-md px-2 py-1 text-sm font-bold font-mono text-[#0C1A2A] text-center"
                 />
               </div>
 
               {/* Accel Z */}
-              <div className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1">
-                <div className="flex items-center gap-1 text-[11px] text-indigo-400 font-medium">
+              <div className="p-2.5 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD] space-y-1">
+                <div className="flex items-center gap-1 text-[11px] text-[#0284C7] font-semibold">
                   <Compass className="w-3 h-3" />
                   <span>AZ (g)</span>
                 </div>
@@ -677,29 +677,29 @@ export default function SenderPage() {
                   step="0.01"
                   value={az}
                   onChange={(e) => setAz(parseFloat(e.target.value) || 0)}
-                  className="w-full glass-input rounded-lg px-2 py-1 text-sm font-bold font-mono text-white text-center"
+                  className="w-full glass-input rounded-md px-2 py-1 text-sm font-bold font-mono text-[#0C1A2A] text-center"
                 />
               </div>
 
               {/* Motion Flag */}
               <div
-                className={`p-2.5 rounded-xl border space-y-1 ${
+                className={`p-2.5 rounded-lg border space-y-1 ${
                   motion === 1
-                    ? "bg-rose-950/50 border-rose-700/70"
-                    : "bg-slate-900/60 border-slate-800"
+                    ? "bg-rose-50 border-rose-200"
+                    : "bg-[#F0F9FF] border-[#BAE6FD]"
                 }`}
               >
-                <div className="flex items-center gap-1 text-[11px] text-amber-400 font-medium">
-                  <Move className="w-3 h-3" />
+                <div className="flex items-center gap-1 text-[11px] text-slate-600 font-semibold">
+                  <Move className="w-3 h-3 text-[#0284C7]" />
                   <span>Motion</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setMotion(motion === 1 ? 0 : 1)}
-                  className={`w-full rounded-lg px-2 py-1 text-xs font-bold font-mono text-center transition ${
+                  className={`w-full rounded-md px-2 py-1 text-xs font-bold font-mono text-center transition ${
                     motion === 1
-                      ? "bg-rose-500/20 text-rose-300 border border-rose-500/40"
-                      : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/30"
+                      ? "bg-rose-600 text-white"
+                      : "bg-[#E0F2FE] text-[#0284C7] border border-[#BAE6FD]"
                   }`}
                 >
                   {motion === 1 ? "DETECTED" : "IDLE (0)"}
@@ -708,10 +708,10 @@ export default function SenderPage() {
             </div>
 
             {/* Shared Secret Key */}
-            <div className="space-y-2">
-              <label className="flex items-center justify-between text-xs font-semibold text-slate-300">
+            <div className="space-y-1.5">
+              <label className="flex items-center justify-between text-xs font-semibold text-[#0C1A2A]">
                 <span className="flex items-center gap-1.5">
-                  <Key className="w-3.5 h-3.5 text-cyan-400" />
+                  <Key className="w-3.5 h-3.5 text-[#0284C7]" />
                   Shared Secret Key (PBKDF2 SHA-256)
                 </span>
                 <span className="text-[10px] text-slate-500 font-mono">100,000 iterations</span>
@@ -722,12 +722,12 @@ export default function SenderPage() {
                   value={secretKey}
                   onChange={(e) => setSecretKey(e.target.value)}
                   placeholder="Enter shared secret password..."
-                  className="w-full glass-input rounded-xl px-3.5 py-2.5 text-sm font-mono pr-10"
+                  className="w-full glass-input rounded-lg px-3.5 py-2.5 text-sm font-mono pr-10"
                 />
                 <button
                   type="button"
                   onClick={() => setShowKey(!showKey)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0284C7]"
                 >
                   {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -735,10 +735,10 @@ export default function SenderPage() {
             </div>
 
             {/* Live Camera Preview / Image Uploader */}
-            <div className="space-y-3 pt-2">
+            <div className="space-y-2.5 pt-1">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                  <Camera className="w-3.5 h-3.5 text-cyan-400" />
+                <label className="text-xs font-semibold text-[#0C1A2A] flex items-center gap-1.5">
+                  <Camera className="w-3.5 h-3.5 text-[#0284C7]" />
                   Webcam Feed (Cover Source)
                 </label>
                 <div className="flex items-center gap-2">
@@ -746,7 +746,7 @@ export default function SenderPage() {
                     <button
                       type="button"
                       onClick={stopCamera}
-                      className="text-[11px] text-rose-400 hover:text-rose-300 font-medium"
+                      className="text-[11px] text-rose-600 hover:text-rose-700 font-semibold"
                     >
                       Turn Off
                     </button>
@@ -754,7 +754,7 @@ export default function SenderPage() {
                     <button
                       type="button"
                       onClick={startCamera}
-                      className="text-[11px] text-cyan-400 hover:text-cyan-300 font-medium"
+                      className="text-[11px] text-[#0284C7] hover:text-[#0369A1] font-semibold"
                     >
                       Turn On
                     </button>
@@ -763,7 +763,7 @@ export default function SenderPage() {
               </div>
 
               {/* Video container */}
-              <div className="relative rounded-xl overflow-hidden bg-slate-950 border border-slate-800 aspect-[4/3] flex items-center justify-center">
+              <div className="relative rounded-lg overflow-hidden bg-[#0C1A2A] border border-[#BAE6FD] aspect-[4/3] flex items-center justify-center">
                 <video
                   ref={videoRef}
                   playsInline
@@ -779,17 +779,17 @@ export default function SenderPage() {
                   />
                 ) : (
                   <div className="text-center p-6 space-y-2">
-                    <Camera className="w-10 h-10 text-slate-600 mx-auto" />
-                    <p className="text-xs text-slate-400">
+                    <Camera className="w-10 h-10 text-slate-400 mx-auto" />
+                    <p className="text-xs text-slate-300">
                       {cameraError ? `Camera disabled: ${cameraError}` : "Camera not active."}
                     </p>
-                    <p className="text-[11px] text-slate-500">Upload a PNG cover image below.</p>
+                    <p className="text-[11px] text-slate-400">Upload a PNG cover image below.</p>
                   </div>
                 ))}
 
                 {/* Live Indicator Badge */}
                 {cameraActive && (
-                  <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-rose-950/80 border border-rose-700/80 text-[10px] text-rose-300 font-bold tracking-wide uppercase">
+                  <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#0C1A2A]/85 border border-white/15 text-[10px] text-white font-mono font-bold tracking-wide uppercase">
                     <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
                     <span>LIVE WEBCAM</span>
                   </div>
@@ -798,8 +798,8 @@ export default function SenderPage() {
 
               {/* PNG Upload Fallback */}
               <div className="flex items-center gap-3">
-                <label className="flex-1 cursor-pointer flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">
-                  <Upload className="w-3.5 h-3.5 text-cyan-400" />
+                <label className="flex-1 cursor-pointer flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold bg-[#F0F9FF] hover:bg-[#E0F2FE] text-[#0C1A2A] border border-[#BAE6FD] transition">
+                  <Upload className="w-3.5 h-3.5 text-[#0284C7]" />
                   <span>Choose Cover PNG File</span>
                   <input
                     type="file"
@@ -812,12 +812,12 @@ export default function SenderPage() {
             </div>
 
             {/* ACTION BUTTON */}
-            <div className="pt-2">
+            <div className="pt-1">
               <button
                 type="button"
                 onClick={() => handleCaptureHideAndSend()}
                 disabled={isProcessing}
-                className="w-full py-3.5 px-4 rounded-xl font-bold text-sm tracking-wide bg-gradient-to-r from-cyan-500 via-sky-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white shadow-lg shadow-cyan-500/25 active:scale-[0.99] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="w-full py-3 px-4 rounded-lg font-bold text-sm tracking-wide bg-[#0284C7] hover:bg-[#0369A1] text-white shadow-sm active:scale-[0.99] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 {isProcessing ? (
                   <>
@@ -837,31 +837,31 @@ export default function SenderPage() {
 
         {/* CARD 2: Previews, Adaptive Metrics & Step-by-Step Log */}
         <div className="lg:col-span-7 space-y-6">
-          <div className="glass-panel rounded-2xl p-6 space-y-6">
-            <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
+          <div className="glass-panel rounded-xl p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-[#E0F2FE] pb-3.5">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
-                  2
-                </div>
-                <h2 className="text-lg font-bold text-white tracking-tight">
-                  Side-by-Side Images & Pipeline Analytics
+                <span className="w-7 h-7 rounded-lg bg-[#E0F2FE] text-[#0284C7] border border-[#BAE6FD] flex items-center justify-center text-xs font-bold font-mono">
+                  02
+                </span>
+                <h2 className="text-base font-bold text-[#0C1A2A] tracking-tight">
+                  Cover vs. Stego &amp; Pipeline Analytics
                 </h2>
               </div>
-              <div className="flex items-center gap-1.5 text-xs text-slate-400 font-mono">
-                <Layers className="w-3.5 h-3.5 text-cyan-400" />
-                <span>320x240 Grayscale</span>
+              <div className="flex items-center gap-1.5 text-xs text-slate-500 font-mono">
+                <Layers className="w-3.5 h-3.5 text-[#0284C7]" />
+                <span>320&times;240 Grayscale</span>
               </div>
             </div>
 
             {/* Side-by-Side Image Visualizer */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Cover Image Canvas */}
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-slate-300">Cover Image (Grayscale)</span>
+                  <span className="font-semibold text-[#0C1A2A]">Cover Image (Grayscale)</span>
                   <span className="text-[10px] font-mono text-slate-500">In-Memory Only</span>
                 </div>
-                <div className="rounded-xl overflow-hidden bg-slate-950 border border-slate-800 aspect-[4/3] flex items-center justify-center">
+                <div className="rounded-lg overflow-hidden bg-[#0C1A2A] border border-[#BAE6FD] aspect-[4/3] flex items-center justify-center">
                   <canvas
                     ref={coverCanvasRef}
                     width={IMAGE_WIDTH}
@@ -872,12 +872,14 @@ export default function SenderPage() {
               </div>
 
               {/* Stego Image Canvas */}
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-cyan-300">Stego Image (Transmitted)</span>
-                  <span className="text-[10px] font-mono text-emerald-400">Adaptive LSB</span>
+                  <span className="font-semibold text-[#0284C7]">Stego Image (Transmitted)</span>
+                  <span className="text-[10px] font-mono text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200">
+                    Adaptive LSB
+                  </span>
                 </div>
-                <div className="rounded-xl overflow-hidden bg-slate-950 border border-cyan-900/50 aspect-[4/3] flex items-center justify-center shadow-inner">
+                <div className="rounded-lg overflow-hidden bg-[#0C1A2A] border border-[#7DD3FC] aspect-[4/3] flex items-center justify-center">
                   <canvas
                     ref={stegoCanvasRef}
                     width={IMAGE_WIDTH}
@@ -891,38 +893,38 @@ export default function SenderPage() {
             {/* Stego Metrics Strip */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {/* PSNR */}
-              <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
-                <span className="text-[11px] text-slate-400 block">PSNR Distortion</span>
-                <span className="text-lg font-bold font-mono text-emerald-400">
+              <div className="p-3 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD]">
+                <span className="text-[11px] text-slate-600 font-medium block">PSNR Distortion</span>
+                <span className="text-lg font-bold font-mono text-[#0284C7]">
                   {metrics.psnr !== null ? `${metrics.psnr} dB` : "—"}
                 </span>
-                <span className="text-[10px] text-slate-500 block">(&gt; 40 dB is imperceptible)</span>
+                <span className="text-[10px] text-slate-500 block">(&gt; 40 dB imperceptible)</span>
               </div>
 
               {/* Payload Bits / Capacity */}
-              <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
-                <span className="text-[11px] text-slate-400 block">Bits Embedded</span>
-                <span className="text-lg font-bold font-mono text-cyan-400">
+              <div className="p-3 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD]">
+                <span className="text-[11px] text-slate-600 font-medium block">Bits Embedded</span>
+                <span className="text-lg font-bold font-mono text-[#0C1A2A]">
                   {metrics.bitsEmbedded !== null ? `${metrics.bitsEmbedded} b` : "—"}
                 </span>
                 <span className="text-[10px] text-slate-500 block">
-                  {metrics.capacity !== null ? `of ${metrics.capacity} b capacity` : "Max ~74,240 b"}
+                  {metrics.capacity !== null ? `of ${metrics.capacity} b` : "Max ~74,240 b"}
                 </span>
               </div>
 
               {/* Blocks Used */}
-              <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
-                <span className="text-[11px] text-slate-400 block">Blocks Used</span>
-                <span className="text-lg font-bold font-mono text-indigo-400">
+              <div className="p-3 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD]">
+                <span className="text-[11px] text-slate-600 font-medium block">Blocks Used</span>
+                <span className="text-lg font-bold font-mono text-[#0C1A2A]">
                   {metrics.blocksUsed !== null ? `${metrics.blocksUsed} / 1160` : "—"}
                 </span>
-                <span className="text-[10px] text-slate-500 block">8x8 blocks</span>
+                <span className="text-[10px] text-slate-500 block">8&times;8 blocks</span>
               </div>
 
               {/* Nonce */}
-              <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
-                <span className="text-[11px] text-slate-400 block">Nonce (8 Bytes)</span>
-                <span className="text-xs font-bold font-mono text-amber-400 truncate block mt-1">
+              <div className="p-3 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD]">
+                <span className="text-[11px] text-slate-600 font-medium block">GCM IV (12 B)</span>
+                <span className="text-xs font-bold font-mono text-[#0284C7] truncate block mt-1">
                   {metrics.nonceHex ? `0x${metrics.nonceHex.slice(0, 8)}...` : "—"}
                 </span>
                 <span className="text-[10px] text-slate-500 block">Stored in row y=0</span>
@@ -930,10 +932,10 @@ export default function SenderPage() {
             </div>
 
             {/* Step-by-Step Execution Terminal Log */}
-            <div className="space-y-2 pt-2">
+            <div className="space-y-2 pt-1">
               <div className="flex items-center justify-between text-xs">
-                <div className="flex items-center gap-1.5 text-slate-300 font-semibold">
-                  <Terminal className="w-3.5 h-3.5 text-cyan-400" />
+                <div className="flex items-center gap-1.5 text-[#0C1A2A] font-semibold">
+                  <Terminal className="w-3.5 h-3.5 text-[#0284C7]" />
                   <span>Pipeline Execution Trace</span>
                 </div>
                 <span className="text-[10px] text-slate-500 font-mono">
@@ -941,9 +943,9 @@ export default function SenderPage() {
                 </span>
               </div>
 
-              <div className="rounded-xl bg-slate-950 border border-slate-800 p-3 h-64 overflow-y-auto font-mono text-xs space-y-2">
+              <div className="rounded-lg bg-[#0C1A2A] border border-slate-800 p-3.5 h-64 overflow-y-auto font-mono text-xs space-y-2">
                 {logs.length === 0 ? (
-                  <div className="text-slate-600 italic py-8 text-center">
+                  <div className="text-slate-400 italic py-8 text-center">
                     Click &ldquo;Capture, Hide and Send&rdquo; to execute the pipeline and view real-time cryptographic logs.
                   </div>
                 ) : (
@@ -952,16 +954,16 @@ export default function SenderPage() {
                       key={index}
                       className={`flex items-start gap-2 text-[11px] leading-relaxed ${
                         log.type === "success"
-                          ? "text-emerald-400"
+                          ? "text-emerald-300"
                           : log.type === "crypto"
-                          ? "text-cyan-300"
+                          ? "text-[#7DD3FC]"
                           : log.type === "warning"
                           ? "text-amber-300"
-                          : "text-slate-300"
+                          : "text-slate-200"
                       }`}
                     >
-                      <span className="text-slate-600 shrink-0 select-none">[{log.timestamp}]</span>
-                      <span className="font-bold text-slate-400 shrink-0 uppercase tracking-wider text-[10px] px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800">
+                      <span className="text-slate-500 shrink-0 select-none">[{log.timestamp}]</span>
+                      <span className="font-bold text-[#E0F2FE] shrink-0 uppercase tracking-wider text-[10px] px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700">
                         {log.step}
                       </span>
                       <span className="break-all">{log.detail}</span>

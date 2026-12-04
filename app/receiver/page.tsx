@@ -429,36 +429,36 @@ export default function ReceiverPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-[#BAE6FD]">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              RECEIVER NODE
+            <span className="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold uppercase tracking-wider bg-[#E0F2FE] text-[#0284C7] border border-[#BAE6FD]">
+              Receiver Node
             </span>
-            <span className="text-xs text-slate-400 font-mono">
+            <span className="text-xs text-slate-500 font-mono">
               Last Accepted SEQ: {lastAcceptedSeq === -1 ? "None" : `#${lastAcceptedSeq}`}
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white mt-1.5 tracking-tight">
-            Receiver: Steganography Decryption & Sensor Monitor
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0C1A2A] mt-1.5 tracking-tight">
+            Receiver Monitor &amp; Stego Decryption
           </h1>
-          <p className="text-slate-400 text-sm mt-1">
-            Zero-knowledge image receiver. Extracts adaptive LSB telemetry, validates CRC-16, and decrypts with AES-128-CTR.
+          <p className="text-slate-600 text-sm mt-1">
+            Zero-knowledge receiver. Extracts adaptive LSB telemetry, verifies AES-128-GCM auth tag &amp; CRC-16, and guards against replays.
           </p>
         </div>
 
         {/* Polling Indicator Pill */}
-        <div className="flex items-center gap-3">
-          <div className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 flex items-center gap-2.5 text-xs">
+        <div className="flex items-center gap-2.5">
+          <div className="px-3.5 py-2 rounded-lg bg-white border border-[#BAE6FD] flex items-center gap-2.5 text-xs shadow-sm">
             <span
-              className={`w-2.5 h-2.5 rounded-full ${
-                isPolling ? "bg-emerald-500 animate-pulse" : "bg-slate-600"
+              className={`w-2 h-2 rounded-full ${
+                isPolling ? "bg-[#0284C7] animate-pulse" : "bg-slate-400"
               }`}
             ></span>
-            <span className="text-slate-300">
-              {isPolling ? "Auto-Polling /api/latest (2s)" : "Polling Paused"}
+            <span className="text-[#0C1A2A] font-medium">
+              {isPolling ? "Auto-Polling (2s)" : "Polling Paused"}
             </span>
             {lastFetchTime && (
               <span className="text-slate-500 font-mono text-[10px]">({lastFetchTime})</span>
@@ -468,36 +468,34 @@ export default function ReceiverPage() {
           <button
             type="button"
             onClick={() => fetchLatestImage(true)}
-            className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 transition active:scale-95"
+            className="p-2 rounded-lg bg-white hover:bg-[#E0F2FE] text-[#0284C7] border border-[#BAE6FD] transition active:scale-95 shadow-sm"
             title="Manual Refresh"
           >
-            <RefreshCw className="w-4 h-4 text-cyan-400" />
+            <RefreshCw className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* Two-Card Responsive Grid Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      {/* Two-Column Workspace */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* CARD 1: Stego Image Receiver, Secret Key & Decrypt Action */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="glass-panel rounded-2xl p-6 space-y-6">
-            <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
+          <div className="glass-panel rounded-xl p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-[#E0F2FE] pb-3.5">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
-                  1
-                </div>
-                <h2 className="text-lg font-bold text-white tracking-tight">Received Stego Image</h2>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-400 font-mono">
-                  {currentSeqHeader !== null ? `Header SEQ: #${currentSeqHeader}` : "No SEQ"}
+                <span className="w-7 h-7 rounded-lg bg-[#E0F2FE] text-[#0284C7] border border-[#BAE6FD] flex items-center justify-center text-xs font-bold font-mono">
+                  01
                 </span>
+                <h2 className="text-base font-bold text-[#0C1A2A] tracking-tight">Received Stego Image</h2>
               </div>
+              <span className="text-xs text-slate-500 font-mono">
+                {currentSeqHeader !== null ? `Header SEQ: #${currentSeqHeader}` : "No SEQ"}
+              </span>
             </div>
 
             {/* Stego Canvas / Display */}
             <div className="space-y-3">
-              <div className="relative rounded-xl overflow-hidden bg-slate-950 border border-slate-800 aspect-[4/3] flex items-center justify-center">
+              <div className="relative rounded-lg overflow-hidden bg-[#0C1A2A] border border-[#BAE6FD] aspect-[4/3] flex items-center justify-center">
                 {imageBlobUrl ? (
                   <canvas
                     ref={canvasRef}
@@ -507,31 +505,31 @@ export default function ReceiverPage() {
                   />
                 ) : (
                   <div className="text-center p-6 space-y-2">
-                    <ImageIcon className="w-10 h-10 text-slate-700 mx-auto" />
-                    <p className="text-xs text-slate-400">Waiting for stego image from server...</p>
-                    <p className="text-[11px] text-slate-500">Go to /sender to capture and send a frame.</p>
+                    <ImageIcon className="w-10 h-10 text-slate-500 mx-auto" />
+                    <p className="text-xs text-slate-300">Waiting for stego image from server...</p>
+                    <p className="text-[11px] text-slate-400">Go to /sender to capture and send a frame.</p>
                   </div>
                 )}
 
                 {/* Status Overlay Badge */}
                 {currentSeqHeader !== null && (
-                  <div className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-slate-900/90 border border-slate-700/80 text-[10px] font-mono text-cyan-300">
-                    Received Header SEQ: #{currentSeqHeader}
+                  <div className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#0C1A2A]/85 border border-white/15 text-[10px] font-mono text-[#7DD3FC]">
+                    Header SEQ: #{currentSeqHeader}
                   </div>
                 )}
               </div>
 
               {autoPollError && (
-                <div className="text-xs text-amber-400/90 bg-amber-950/40 border border-amber-800/50 p-2.5 rounded-lg flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 p-2.5 rounded-lg flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" />
                   <span>{autoPollError}</span>
                 </div>
               )}
 
               {/* Upload custom/tampered image for testing (JPEG test, wrong key test) */}
               <div className="flex items-center gap-2">
-                <label className="flex-1 cursor-pointer flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">
-                  <Upload className="w-3.5 h-3.5 text-cyan-400" />
+                <label className="flex-1 cursor-pointer flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold bg-[#F0F9FF] hover:bg-[#E0F2FE] text-[#0C1A2A] border border-[#BAE6FD] transition">
+                  <Upload className="w-3.5 h-3.5 text-[#0284C7]" />
                   <span>Load Custom/JPEG File (Test Tampering)</span>
                   <input
                     type="file"
@@ -543,14 +541,14 @@ export default function ReceiverPage() {
               </div>
 
               {/* Received Stego Frames Queue (History) */}
-              <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2.5">
+              <div className="p-3.5 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD] space-y-2.5">
                 <div className="flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-1.5 font-semibold text-slate-200">
-                    <Clock className="w-3.5 h-3.5 text-emerald-400" />
+                  <div className="flex items-center gap-1.5 font-semibold text-[#0C1A2A]">
+                    <Clock className="w-3.5 h-3.5 text-[#0284C7]" />
                     <span>Received Frames ({historyItems.length})</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <label className="flex items-center gap-1.5 cursor-pointer text-[11px] text-cyan-300">
+                    <label className="flex items-center gap-1.5 cursor-pointer text-[11px] font-medium text-[#0284C7]">
                       <input
                         type="checkbox"
                         checked={followLatest}
@@ -561,7 +559,7 @@ export default function ReceiverPage() {
                             loadFrameById(historyItems[0].id, false);
                           }
                         }}
-                        className="rounded border-slate-700 bg-slate-950 text-cyan-500 focus:ring-cyan-500"
+                        className="rounded border-[#BAE6FD] text-[#0284C7] focus:ring-[#7DD3FC]"
                       />
                       <span>Auto-Load Latest</span>
                     </label>
@@ -569,7 +567,7 @@ export default function ReceiverPage() {
                       <button
                         type="button"
                         onClick={clearHistory}
-                        className="text-[11px] text-rose-400 hover:text-rose-300 underline underline-offset-2"
+                        className="text-[11px] font-semibold text-rose-600 hover:text-rose-700 underline underline-offset-2"
                       >
                         Clear
                       </button>
@@ -593,26 +591,26 @@ export default function ReceiverPage() {
                           onClick={() => loadFrameById(item.id, true)}
                           className={`w-full text-left px-2.5 py-2 rounded-lg border text-xs flex items-center justify-between transition ${
                             isSelected
-                              ? "bg-cyan-500/15 border-cyan-500/50 text-white"
-                              : "bg-slate-950/60 border-slate-800/80 text-slate-300 hover:bg-slate-800/70"
+                              ? "bg-[#E0F2FE] border-[#0284C7] text-[#0C1A2A] shadow-sm"
+                              : "bg-white border-[#BAE6FD] text-slate-700 hover:bg-[#E0F2FE]/60"
                           }`}
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <span className="font-mono font-bold text-cyan-400 shrink-0">
+                            <span className="font-mono font-bold text-[#0284C7] shrink-0">
                               #{item.seq}
                             </span>
-                            <span className="text-[11px] text-slate-400 truncate">
+                            <span className="text-[11px] text-slate-500 truncate">
                               {new Date(item.timestamp).toLocaleTimeString()}
                             </span>
                             {idx === 0 && (
-                              <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                              <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#0284C7] text-white">
                                 LATEST
                               </span>
                             )}
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
                             {isDecrypted && (
-                              <span className="text-[10px] font-semibold text-emerald-400">
+                              <span className="text-[10px] font-semibold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200">
                                 Decrypted
                               </span>
                             )}
@@ -629,10 +627,10 @@ export default function ReceiverPage() {
             </div>
 
             {/* Shared Secret Key Input */}
-            <div className="space-y-2 pt-2">
-              <label className="flex items-center justify-between text-xs font-semibold text-slate-300">
+            <div className="space-y-1.5 pt-1">
+              <label className="flex items-center justify-between text-xs font-semibold text-[#0C1A2A]">
                 <span className="flex items-center gap-1.5">
-                  <Key className="w-3.5 h-3.5 text-cyan-400" />
+                  <Key className="w-3.5 h-3.5 text-[#0284C7]" />
                   Shared Secret Key
                 </span>
                 <span className="text-[10px] text-slate-500 font-mono">Must match sender</span>
@@ -643,12 +641,12 @@ export default function ReceiverPage() {
                   value={secretKey}
                   onChange={(e) => setSecretKey(e.target.value)}
                   placeholder="Enter shared secret key..."
-                  className="w-full glass-input rounded-xl px-3.5 py-2.5 text-sm font-mono pr-10"
+                  className="w-full glass-input rounded-lg px-3.5 py-2.5 text-sm font-mono pr-10"
                 />
                 <button
                   type="button"
                   onClick={() => setShowKey(!showKey)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0284C7]"
                 >
                   {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -656,12 +654,12 @@ export default function ReceiverPage() {
             </div>
 
             {/* Replay guard reset button */}
-            <div className="flex items-center justify-between text-xs text-slate-400 pt-1">
+            <div className="flex items-center justify-between text-xs text-slate-600 pt-1">
               <span>Replay Guard: Last accepted SEQ #{lastAcceptedSeq}</span>
               <button
                 type="button"
                 onClick={resetReplayGuard}
-                className="text-[11px] text-cyan-400 hover:text-cyan-300 underline underline-offset-2"
+                className="text-[11px] font-semibold text-[#0284C7] hover:text-[#0369A1] underline underline-offset-2"
               >
                 Reset Replay Guard
               </button>
@@ -673,12 +671,12 @@ export default function ReceiverPage() {
                 type="button"
                 onClick={handleDecrypt}
                 disabled={isDecrypting || !imageBlobUrl}
-                className="w-full py-3.5 px-4 rounded-xl font-bold text-sm tracking-wide bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-600 hover:from-emerald-400 hover:to-cyan-500 text-white shadow-lg shadow-emerald-500/25 active:scale-[0.99] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="w-full py-3 px-4 rounded-lg font-bold text-sm tracking-wide bg-[#0284C7] hover:bg-[#0369A1] text-white shadow-sm active:scale-[0.99] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 {isDecrypting ? (
                   <>
                     <RefreshCw className="w-4 h-4 animate-spin text-white" />
-                    <span>Extracting & Decrypting Stego Frame...</span>
+                    <span>Extracting &amp; Decrypting Stego Frame...</span>
                   </>
                 ) : (
                   <>
@@ -693,18 +691,20 @@ export default function ReceiverPage() {
 
         {/* CARD 2: Decoded Telemetry Cards & Execution Trace */}
         <div className="lg:col-span-7 space-y-6">
-          <div className="glass-panel rounded-2xl p-6 space-y-6">
-            <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
+          <div className="glass-panel rounded-xl p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-[#E0F2FE] pb-3.5">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold">
-                  2
-                </div>
-                <h2 className="text-lg font-bold text-white tracking-tight">Decrypted Telemetry & Verification</h2>
+                <span className="w-7 h-7 rounded-lg bg-[#E0F2FE] text-[#0284C7] border border-[#BAE6FD] flex items-center justify-center text-xs font-bold font-mono">
+                  02
+                </span>
+                <h2 className="text-base font-bold text-[#0C1A2A] tracking-tight">
+                  Decrypted Telemetry &amp; Verification
+                </h2>
               </div>
               <div className="flex items-center gap-2">
                 {decodedData ? (
-                  <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                    <CheckCircle className="w-3.5 h-3.5" />
+                  <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200">
+                    <CheckCircle className="w-3.5 h-3.5 text-teal-600" />
                     Verified SEQ #{decodedData.sequence}
                   </span>
                 ) : (
@@ -715,136 +715,136 @@ export default function ReceiverPage() {
 
             {/* Decryption Error Banner */}
             {decryptionError && (
-              <div className="p-4 rounded-xl bg-rose-950/70 border border-rose-800 text-rose-200 space-y-1">
-                <div className="flex items-center gap-2 font-bold text-sm text-rose-300">
-                  <AlertOctagon className="w-5 h-5 text-rose-400" />
+              <div className="p-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 space-y-1">
+                <div className="flex items-center gap-2 font-bold text-sm text-rose-700">
+                  <AlertOctagon className="w-5 h-5 text-rose-600" />
                   <span>{decryptionError}</span>
                 </div>
-                <p className="text-xs text-rose-300/80 pl-7">
+                <p className="text-xs text-rose-700/80 pl-7">
                   The stego payload could not be verified. Common causes: incorrect shared key, altered pixels (e.g. lossy JPEG compression), or duplicate sequence number.
                 </p>
               </div>
             )}
 
-            {/* Telemetry Cards: STRICT REQUIREMENT: No sensor data may be shown before button clicked or if failed */}
+            {/* Telemetry Cards */}
             {decodedData ? (
               <div className="space-y-4">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {/* Motion Status Card */}
                   <div
-                    className={`p-4 rounded-xl bg-gradient-to-b border space-y-2 ${
+                    className={`p-4 rounded-lg border space-y-1.5 ${
                       decodedData.motion === 1
-                        ? "from-rose-500/20 to-transparent border-rose-500/50"
-                        : "from-emerald-500/10 to-transparent border-emerald-500/30"
+                        ? "bg-rose-50 border-rose-200"
+                        : "bg-teal-50 border-teal-200"
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span
-                        className={`text-xs font-medium ${
-                          decodedData.motion === 1 ? "text-rose-300" : "text-emerald-300"
+                        className={`text-xs font-semibold ${
+                          decodedData.motion === 1 ? "text-rose-700" : "text-teal-700"
                         }`}
                       >
                         Motion
                       </span>
                       <Move
                         className={`w-4 h-4 ${
-                          decodedData.motion === 1 ? "text-rose-400 animate-pulse" : "text-emerald-400"
+                          decodedData.motion === 1 ? "text-rose-600 animate-pulse" : "text-teal-600"
                         }`}
                       />
                     </div>
                     <div className="flex items-baseline gap-1">
                       <span
                         className={`text-xl font-extrabold font-mono ${
-                          decodedData.motion === 1 ? "text-rose-300" : "text-white"
+                          decodedData.motion === 1 ? "text-rose-700" : "text-[#0C1A2A]"
                         }`}
                       >
                         {decodedData.motion === 1 ? "DETECTED" : "IDLE"}
                       </span>
                     </div>
-                    <div className="text-[10px] text-slate-400">
+                    <div className="text-[10px] text-slate-600">
                       {decodedData.motion === 1 ? "Movement Alert (M=1)" : "Stable (M=0)"}
                     </div>
                   </div>
 
                   {/* Accel X Card */}
-                  <div className="p-4 rounded-xl bg-gradient-to-b from-cyan-500/10 to-transparent border border-cyan-500/30 space-y-2">
+                  <div className="p-4 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD] space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-cyan-300">Accel X</span>
-                      <Compass className="w-4 h-4 text-cyan-400" />
+                      <span className="text-xs font-semibold text-[#0284C7]">Accel X</span>
+                      <Compass className="w-4 h-4 text-[#0284C7]" />
                     </div>
                     <div className="flex items-baseline gap-1">
-                      <span className="text-2xl font-extrabold font-mono text-white">
+                      <span className="text-2xl font-extrabold font-mono text-[#0C1A2A]">
                         {decodedData.ax.toFixed(2)}
                       </span>
-                      <span className="text-xs font-semibold text-cyan-400">g</span>
+                      <span className="text-xs font-semibold text-[#0284C7]">g</span>
                     </div>
-                    <div className="text-[10px] text-slate-400">X-Axis Force</div>
+                    <div className="text-[10px] text-slate-500">X-Axis Force</div>
                   </div>
 
                   {/* Accel Y Card */}
-                  <div className="p-4 rounded-xl bg-gradient-to-b from-sky-500/10 to-transparent border border-sky-500/30 space-y-2">
+                  <div className="p-4 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD] space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-sky-300">Accel Y</span>
-                      <Compass className="w-4 h-4 text-sky-400" />
+                      <span className="text-xs font-semibold text-[#0284C7]">Accel Y</span>
+                      <Compass className="w-4 h-4 text-[#0284C7]" />
                     </div>
                     <div className="flex items-baseline gap-1">
-                      <span className="text-2xl font-extrabold font-mono text-white">
+                      <span className="text-2xl font-extrabold font-mono text-[#0C1A2A]">
                         {decodedData.ay.toFixed(2)}
                       </span>
-                      <span className="text-xs font-semibold text-sky-400">g</span>
+                      <span className="text-xs font-semibold text-[#0284C7]">g</span>
                     </div>
-                    <div className="text-[10px] text-slate-400">Y-Axis Force</div>
+                    <div className="text-[10px] text-slate-500">Y-Axis Force</div>
                   </div>
 
                   {/* Accel Z Card */}
-                  <div className="p-4 rounded-xl bg-gradient-to-b from-indigo-500/10 to-transparent border border-indigo-500/30 space-y-2">
+                  <div className="p-4 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD] space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-indigo-300">Accel Z</span>
-                      <Compass className="w-4 h-4 text-indigo-400" />
+                      <span className="text-xs font-semibold text-[#0284C7]">Accel Z</span>
+                      <Compass className="w-4 h-4 text-[#0284C7]" />
                     </div>
                     <div className="flex items-baseline gap-1">
-                      <span className="text-2xl font-extrabold font-mono text-white">
+                      <span className="text-2xl font-extrabold font-mono text-[#0C1A2A]">
                         {decodedData.az.toFixed(2)}
                       </span>
-                      <span className="text-xs font-semibold text-indigo-400">g</span>
+                      <span className="text-xs font-semibold text-[#0284C7]">g</span>
                     </div>
-                    <div className="text-[10px] text-slate-400">Z-Axis Gravity</div>
+                    <div className="text-[10px] text-slate-500">Z-Axis Gravity</div>
                   </div>
                 </div>
 
                 {/* Packet Raw Data readout */}
-                <div className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 text-xs font-mono flex items-center justify-between">
-                  <span className="text-slate-400">Payload Plaintext:</span>
-                  <span className="text-emerald-400 font-bold">&quot;{decodedData.rawString}&quot;</span>
-                  <span className="text-cyan-400">Seq #{decodedData.sequence}</span>
+                <div className="p-3 rounded-lg bg-[#E0F2FE] border border-[#BAE6FD] text-xs font-mono flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-slate-600">Payload Plaintext:</span>
+                  <span className="text-[#0C1A2A] font-bold">&quot;{decodedData.rawString}&quot;</span>
+                  <span className="text-[#0284C7] font-semibold">Seq #{decodedData.sequence}</span>
                 </div>
               </div>
             ) : (
-              <div className="p-8 rounded-xl bg-slate-900/40 border border-dashed border-slate-800 text-center space-y-2">
-                <ShieldCheck className="w-10 h-10 text-slate-700 mx-auto" />
-                <h3 className="text-sm font-bold text-slate-400">Telemetry Encrypted & Hidden</h3>
-                <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                  Sensor data is securely embedded inside the image carrier. Click &ldquo;Decrypt Stego Image&rdquo; to execute AES-128-CTR and extract the readings.
+              <div className="p-8 rounded-lg bg-[#F0F9FF] border border-dashed border-[#BAE6FD] text-center space-y-2">
+                <ShieldCheck className="w-10 h-10 text-[#0284C7] mx-auto opacity-70" />
+                <h3 className="text-sm font-bold text-[#0C1A2A]">Telemetry Encrypted &amp; Hidden</h3>
+                <p className="text-xs text-slate-600 max-w-sm mx-auto">
+                  Sensor data is securely embedded inside the image carrier. Click &ldquo;Decrypt Stego Image&rdquo; to execute AES-128-GCM and extract the readings.
                 </p>
               </div>
             )}
 
             {/* Step-by-Step Execution Terminal Log */}
-            <div className="space-y-2 pt-2">
+            <div className="space-y-2 pt-1">
               <div className="flex items-center justify-between text-xs">
-                <div className="flex items-center gap-1.5 text-slate-300 font-semibold">
-                  <Terminal className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Decryption Trace & Integrity Checks</span>
+                <div className="flex items-center gap-1.5 text-[#0C1A2A] font-semibold">
+                  <Terminal className="w-3.5 h-3.5 text-[#0284C7]" />
+                  <span>Decryption Trace &amp; Integrity Checks</span>
                 </div>
                 <span className="text-[10px] text-slate-500 font-mono">
                   {logs.length} operations recorded
                 </span>
               </div>
 
-              <div className="rounded-xl bg-slate-950 border border-slate-800 p-3 h-64 overflow-y-auto font-mono text-xs space-y-2">
+              <div className="rounded-lg bg-[#0C1A2A] border border-slate-800 p-3.5 h-64 overflow-y-auto font-mono text-xs space-y-2">
                 {logs.length === 0 ? (
-                  <div className="text-slate-600 italic py-8 text-center">
-                    Click &ldquo;Decrypt Stego Image&rdquo; to view extraction trace, CRC verification, and decrypted sensor bytes.
+                  <div className="text-slate-400 italic py-8 text-center">
+                    Click &ldquo;Decrypt Stego Image&rdquo; to view extraction trace, auth tag verification, and decrypted sensor bytes.
                   </div>
                 ) : (
                   logs.map((log, index) => (
@@ -852,18 +852,18 @@ export default function ReceiverPage() {
                       key={index}
                       className={`flex items-start gap-2 text-[11px] leading-relaxed ${
                         log.type === "success"
-                          ? "text-emerald-400"
+                          ? "text-emerald-300"
                           : log.type === "crypto"
-                          ? "text-cyan-300"
+                          ? "text-[#7DD3FC]"
                           : log.type === "warning"
                           ? "text-amber-300"
                           : log.type === "error"
                           ? "text-rose-400 font-bold"
-                          : "text-slate-300"
+                          : "text-slate-200"
                       }`}
                     >
-                      <span className="text-slate-600 shrink-0 select-none">[{log.timestamp}]</span>
-                      <span className="font-bold text-slate-400 shrink-0 uppercase tracking-wider text-[10px] px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800">
+                      <span className="text-slate-500 shrink-0 select-none">[{log.timestamp}]</span>
+                      <span className="font-bold text-[#E0F2FE] shrink-0 uppercase tracking-wider text-[10px] px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700">
                         {log.step}
                       </span>
                       <span className="break-all">{log.detail}</span>

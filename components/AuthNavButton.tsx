@@ -38,10 +38,10 @@ export default function AuthNavButton() {
       <button
         type="button"
         onClick={handleLogout}
-        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/80 hover:bg-rose-950/70 text-slate-300 hover:text-rose-300 border border-slate-700 hover:border-rose-700/60 transition"
+        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#E0F2FE] hover:bg-rose-50 text-[#0C1A2A] hover:text-rose-700 border border-[#BAE6FD] hover:border-rose-300 transition"
         title={`Signed in as ${username}`}
       >
-        <LogOut className="w-3.5 h-3.5" />
+        <LogOut className="w-3.5 h-3.5 text-[#0284C7]" />
         <span>Logout ({username})</span>
       </button>
     );
@@ -50,7 +50,7 @@ export default function AuthNavButton() {
   return (
     <Link
       href="/login"
-      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 transition"
+      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0284C7] hover:bg-[#0369A1] text-white shadow-sm transition"
     >
       <LogIn className="w-3.5 h-3.5" />
       <span>Sign In</span>

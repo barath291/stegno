@@ -1,141 +1,174 @@
 import Link from "next/link";
 import {
-  Shield,
   Radio,
   ShieldCheck,
-  Cpu,
   Lock,
   Layers,
   CheckCircle2,
   ArrowRight,
-  Database,
   EyeOff,
-  Flame,
+  Cpu,
 } from "lucide-react";
 
 export default function HomePage() {
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
-      {/* Hero Section */}
-      <div className="text-center space-y-6 max-w-3xl mx-auto">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-          <Shield className="w-3.5 h-3.5" />
-          <span>ZERO-KNOWLEDGE IoT STEGANOGRAPHY</span>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12">
+      {/* Split Architectural Hero */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="lg:col-span-7 space-y-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wider bg-[#E0F2FE] text-[#0284C7] border border-[#BAE6FD]">
+            <span>Zero-Knowledge IoT Steganography</span>
+          </div>
+
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#0C1A2A] leading-[1.12]">
+            Conceal live motion telemetry inside{" "}
+            <span className="text-[#0284C7]">lossless camera frames.</span>
+          </h1>
+
+          <p className="text-base text-slate-600 leading-relaxed max-w-2xl">
+            SmartStego captures real-time 3-axis acceleration and motion alerts from an{" "}
+            <strong className="text-[#0C1A2A]">ESP-12E + MPU-6050</strong>, encrypts the packet with{" "}
+            <strong className="text-[#0C1A2A]">AES-128-GCM</strong> and a{" "}
+            <strong className="text-[#0C1A2A]">SHA-256 PRF</strong>, and embeds it into{" "}
+            <strong className="text-[#0C1A2A]">320&times;240 grayscale</strong> pixels via adaptive LSB mapping.
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+            <Link
+              href="/sender"
+              className="px-5 py-3 rounded-xl font-bold text-sm bg-[#0284C7] hover:bg-[#0369A1] text-white shadow-sm flex items-center justify-center gap-2 transition"
+            >
+              <Radio className="w-4 h-4" />
+              <span>Open Sender Console</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              href="/receiver"
+              className="px-5 py-3 rounded-xl font-bold text-sm bg-white hover:bg-[#E0F2FE] text-[#0C1A2A] border border-[#BAE6FD] flex items-center justify-center gap-2 transition"
+            >
+              <ShieldCheck className="w-4 h-4 text-[#0284C7]" />
+              <span>Open Receiver Monitor</span>
+            </Link>
+          </div>
         </div>
 
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white">
-          SmartStego Demo
-        </h1>
+        {/* Technical Pipeline Summary Card */}
+        <div className="lg:col-span-5">
+          <div className="glass-panel rounded-xl p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E0F2FE] pb-3">
+              <div className="flex items-center gap-2">
+                <Cpu className="w-4 h-4 text-[#0284C7]" />
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#0C1A2A]">
+                  Pipeline Specification
+                </span>
+              </div>
+              <span className="text-[11px] font-mono text-[#0284C7] bg-[#E0F2FE] px-2 py-0.5 rounded">
+                Client-Side
+              </span>
+            </div>
 
-        <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
-          Hides real-time environmental sensor data (temperature, humidity, air quality)
-          inside live webcam frames using <strong className="text-cyan-400">AES-128-CTR</strong>, a{" "}
-          <strong className="text-indigo-400">SHA-256 PRF XOR layer</strong>, and{" "}
-          <strong className="text-emerald-400">Adaptive LSB steganography</strong>.
-        </p>
-
-        {/* Quick Launch CTA Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-          <Link
-            href="/sender"
-            className="w-full sm:w-auto px-6 py-3.5 rounded-xl font-bold text-sm bg-gradient-to-r from-cyan-500 to-sky-600 hover:from-cyan-400 hover:to-sky-500 text-white shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2 transition active:scale-95"
-          >
-            <Radio className="w-4 h-4" />
-            <span>Open Sender (/sender)</span>
-            <ArrowRight className="w-4 h-4 ml-1" />
-          </Link>
-          <Link
-            href="/receiver"
-            className="w-full sm:w-auto px-6 py-3.5 rounded-xl font-bold text-sm bg-slate-900 hover:bg-slate-800 text-emerald-400 border border-emerald-500/30 hover:border-emerald-500/60 shadow-lg flex items-center justify-center gap-2 transition active:scale-95"
-          >
-            <ShieldCheck className="w-4 h-4" />
-            <span>Open Receiver (/receiver)</span>
-            <ArrowRight className="w-4 h-4 ml-1" />
-          </Link>
+            <div className="space-y-2.5 text-xs">
+              <div className="flex items-center justify-between p-2.5 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD]">
+                <span className="font-semibold text-slate-600">1. Sensor Source</span>
+                <span className="font-mono font-bold text-[#0C1A2A]">ESP-12E &bull; MPU-6050</span>
+              </div>
+              <div className="flex items-center justify-between p-2.5 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD]">
+                <span className="font-semibold text-slate-600">2. Key Derivation</span>
+                <span className="font-mono font-bold text-[#0C1A2A]">PBKDF2 (100k, SHA-256)</span>
+              </div>
+              <div className="flex items-center justify-between p-2.5 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD]">
+                <span className="font-semibold text-slate-600">3. Auth Encryption</span>
+                <span className="font-mono font-bold text-[#0284C7]">AES-128-GCM + PRF XOR</span>
+              </div>
+              <div className="flex items-center justify-between p-2.5 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD]">
+                <span className="font-semibold text-slate-600">4. Carrier Embed</span>
+                <span className="font-mono font-bold text-[#0C1A2A]">8&times;8 Adaptive LSB (1–2 bpp)</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Feature Highlights Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="glass-panel p-6 rounded-2xl space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
-            <Lock className="w-5 h-5" />
+      {/* Core Capabilities Strip */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="glass-panel p-6 rounded-xl space-y-2.5">
+          <div className="w-9 h-9 rounded-lg bg-[#E0F2FE] text-[#0284C7] border border-[#BAE6FD] flex items-center justify-center">
+            <Lock className="w-4 h-4" />
           </div>
-          <h3 className="font-bold text-lg text-white">Dual-Layer Cryptography</h3>
-          <p className="text-sm text-slate-400 leading-relaxed">
-            PBKDF2-derived 128-bit AES key with counter-mode (AES-CTR) combined with a
-            cryptographic pseudo-random XOR mask generated by SHA-256(Key || Nonce || Counter).
+          <h3 className="font-bold text-base text-[#0C1A2A]">Authenticated Encryption</h3>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            128-bit AES-GCM with a 12-byte random IV and 128-bit authentication tag, layered with a
+            SHA-256(Key || IV || Counter) XOR stream.
           </p>
         </div>
 
-        <div className="glass-panel p-6 rounded-2xl space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
-            <Layers className="w-5 h-5" />
+        <div className="glass-panel p-6 rounded-xl space-y-2.5">
+          <div className="w-9 h-9 rounded-lg bg-[#E0F2FE] text-[#0284C7] border border-[#BAE6FD] flex items-center justify-center">
+            <Layers className="w-4 h-4" />
           </div>
-          <h3 className="font-bold text-lg text-white">Adaptive LSB Steganography</h3>
-          <p className="text-sm text-slate-400 leading-relaxed">
-            8x8 block texture variance mapping. Complex texture regions carry 2 bits per pixel,
-            smooth areas carry 1 bit per pixel. Block ordering is cryptographically shuffled via
-            Mulberry32 PRNG.
+          <h3 className="font-bold text-base text-[#0C1A2A]">Texture-Adaptive LSB</h3>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            Computes 8&times;8 block variance with 2 LSBs masked so texture classification stays
+            identical before and after embedding, shuffled via Mulberry32.
           </p>
         </div>
 
-        <div className="glass-panel p-6 rounded-2xl space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
-            <EyeOff className="w-5 h-5" />
+        <div className="glass-panel p-6 rounded-xl space-y-2.5">
+          <div className="w-9 h-9 rounded-lg bg-[#E0F2FE] text-[#0284C7] border border-[#BAE6FD] flex items-center justify-center">
+            <EyeOff className="w-4 h-4" />
           </div>
-          <h3 className="font-bold text-lg text-white">Zero-Knowledge Relay Server</h3>
-          <p className="text-sm text-slate-400 leading-relaxed">
-            All crypto and image processing executes strictly in the client&apos;s browser. The server
-            never receives the secret key, plaintext sensor readings, or cover image.
+          <h3 className="font-bold text-base text-[#0C1A2A]">Zero-Knowledge Relay</h3>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            All crypto and canvas pixel operations run inside your browser. The relay stores only
+            lossless stego PNGs behind authenticated routes.
           </p>
         </div>
       </div>
 
-      {/* Architecture & Verification Checklist */}
-      <div className="glass-panel p-8 rounded-2xl space-y-6">
-        <div className="flex items-center gap-2 border-b border-slate-800 pb-4">
-          <Cpu className="w-5 h-5 text-cyan-400" />
-          <h2 className="text-xl font-bold text-white">Security & Test Checklist</h2>
+      {/* Verification Matrix */}
+      <div className="glass-panel p-6 sm:p-8 rounded-xl space-y-5">
+        <div className="flex items-center justify-between border-b border-[#E0F2FE] pb-3">
+          <h2 className="text-lg font-bold text-[#0C1A2A]">Security Verification Matrix</h2>
+          <span className="text-xs font-mono text-slate-500">4 Core Guarantees</span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-          <div className="flex items-start gap-3 p-3 rounded-xl bg-slate-900/60 border border-slate-800">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+          <div className="flex items-start gap-3 p-3.5 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD]">
+            <CheckCircle2 className="w-4 h-4 text-[#0284C7] shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold text-white">1. Correct Key Recovers Data:</span>
-              <p className="text-slate-400 text-xs mt-0.5">
-                Using matching shared secret keys recovers exact sensor readings with CRC-16 and MAGIC verification.
+              <span className="font-bold text-[#0C1A2A]">1. Exact Key Recovery</span>
+              <p className="text-slate-600 text-xs mt-0.5">
+                Matching shared keys verify the GCM auth tag, MAGIC 0xA55A, and CRC-16 to recover AX, AY, AZ, and Motion.
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-3 p-3 rounded-xl bg-slate-900/60 border border-slate-800">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+          <div className="flex items-start gap-3 p-3.5 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD]">
+            <CheckCircle2 className="w-4 h-4 text-[#0284C7] shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold text-white">2. Wrong Key Fails:</span>
-              <p className="text-slate-400 text-xs mt-0.5">
-                Any incorrect key halts decryption, immediately displaying &ldquo;Decryption failed: CRC mismatch&rdquo;.
+              <span className="font-bold text-[#0C1A2A]">2. Wrong Key Rejection</span>
+              <p className="text-slate-600 text-xs mt-0.5">
+                Any mismatched key immediately fails authentication without exposing partial or garbled bytes.
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-3 p-3 rounded-xl bg-slate-900/60 border border-slate-800">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+          <div className="flex items-start gap-3 p-3.5 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD]">
+            <CheckCircle2 className="w-4 h-4 text-[#0284C7] shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold text-white">3. JPEG Compression Breaks Extraction:</span>
-              <p className="text-slate-400 text-xs mt-0.5">
-                Lossy re-encoding alters pixel LSBs, failing CRC checksum verification and protecting against tampering.
+              <span className="font-bold text-[#0C1A2A]">3. Tamper &amp; JPEG Detection</span>
+              <p className="text-slate-600 text-xs mt-0.5">
+                Re-encoding as lossy JPEG or flipping bits breaks LSB integrity and fails AES-GCM verification.
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-3 p-3 rounded-xl bg-slate-900/60 border border-slate-800">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+          <div className="flex items-start gap-3 p-3.5 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD]">
+            <CheckCircle2 className="w-4 h-4 text-[#0284C7] shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold text-white">4. Replay Attack Prevention:</span>
-              <p className="text-slate-400 text-xs mt-0.5">
-                Transmitted packets contain monotonically increasing sequence numbers (SEQ); replayed images are discarded.
+              <span className="font-bold text-[#0C1A2A]">4. Persistent Replay Guard</span>
+              <p className="text-slate-600 text-xs mt-0.5">
+                Sequence numbers and decrypted frame IDs are tracked persistently so replayed frames are rejected.
               </p>
             </div>
           </div>
